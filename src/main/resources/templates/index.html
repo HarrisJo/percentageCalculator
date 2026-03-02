@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Grade Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0c0f1a;
+            --card: #131826;
+            --border: #1e2740;
+            --accent: #f5c542;
+            --accent2: #e87c3e;
+            --text: #eef0f8;
+            --muted: #6b7396;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        /* Ambient background blobs */
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(245,197,66,0.12), transparent 70%);
+            top: -150px; left: -150px;
+        }
+        body::after {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(232,124,62,0.1), transparent 70%);
+            bottom: -100px; right: -100px;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem 2.8rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: fadeUp 0.7s ease both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(245,197,66,0.1);
+            border: 1px solid rgba(245,197,66,0.25);
+            padding: 0.3rem 0.85rem;
+            border-radius: 100px;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.1rem;
+            line-height: 1.2;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        h1 span {
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.92rem;
+            font-weight: 300;
+            margin-bottom: 2.2rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent) 0%, transparent 100%);
+            margin-bottom: 2rem;
+            opacity: 0.4;
+        }
+
+        .field {
+            margin-bottom: 1.4rem;
+            animation: fadeUp 0.6s ease both;
+        }
+        .field:nth-child(1) { animation-delay: 0.1s; }
+        .field:nth-child(2) { animation-delay: 0.15s; }
+        .field:nth-child(3) { animation-delay: 0.2s; }
+        .field:nth-child(4) { animation-delay: 0.25s; }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.55rem;
+        }
+
+        input {
+            width: 100%;
+            background: #0e1220;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input::placeholder { color: #3a4060; }
+        input:focus {
+            border-color: rgba(245,197,66,0.5);
+            box-shadow: 0 0 0 3px rgba(245,197,66,0.08);
+        }
+
+        .subject-group {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem 1.3rem;
+            margin-bottom: 1rem;
+            animation: fadeUp 0.6s ease both;
+        }
+        .subject-group:nth-child(2) { animation-delay: 0.2s; }
+        .subject-group:nth-child(3) { animation-delay: 0.3s; }
+        .subject-group:nth-child(4) { animation-delay: 0.4s; }
+
+        .subject-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .subject-num {
+            width: 26px; height: 26px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0c0f1a;
+            flex-shrink: 0;
+        }
+
+        .subject-title {
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--text);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+            color: #0c0f1a;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+            box-shadow: 0 8px 28px rgba(245,197,66,0.25);
+        }
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(245,197,66,0.35);
+        }
+        button[type="submit"]:active {
+            transform: translateY(0);
+            opacity: 0.9;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.4rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="badge">Academic Tools</div>
+    <h1>Calculate Your <span>Grade</span></h1>
+    <p class="subtitle">Enter your name and marks to get your percentage instantly.</p>
+    <div class="divider"></div>
+
+    <form action="/calculatePercentage" method="POST">
+
+        <div class="field">
+            <label for="name">Student Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g. Rahul Kumar" required />
+        </div>
+
+        <div class="subject-group">
+            <div class="subject-header">
+                <div class="subject-num">1</div>
+                <span class="subject-title">Subject One</span>
+            </div>
+            <div class="row">
+                <div>
+                    <label for="subject1Name">Subject Name</label>
+                    <input type="text" id="subject1Name" name="subject1Name" placeholder="e.g. Mathematics" required />
+                </div>
+                <div>
+                    <label for="marks1">Marks (out of 100)</label>
+                    <input type="number" id="marks1" name="marks1" placeholder="85" min="0" max="100" required />
+                </div>
+            </div>
+        </div>
+
+        <div class="subject-group">
+            <div class="subject-header">
+                <div class="subject-num">2</div>
+                <span class="subject-title">Subject Two</span>
+            </div>
+            <div class="row">
+                <div>
+                    <label for="subject2Name">Subject Name</label>
+                    <input type="text" id="subject2Name" name="subject2Name" placeholder="e.g. Science" required />
+                </div>
+                <div>
+                    <label for="marks2">Marks (out of 100)</label>
+                    <input type="number" id="marks2" name="marks2" placeholder="90" min="0" max="100" required />
+                </div>
+            </div>
+        </div>
+
+        <div class="subject-group">
+            <div class="subject-header">
+                <div class="subject-num">3</div>
+                <span class="subject-title">Subject Three</span>
+            </div>
+            <div class="row">
+                <div>
+                    <label for="subject3Name">Subject Name</label>
+                    <input type="text" id="subject3Name" name="subject3Name" placeholder="e.g. English" required />
+                </div>
+                <div>
+                    <label for="marks3">Marks (out of 100)</label>
+                    <input type="number" id="marks3" name="marks3" placeholder="78" min="0" max="100" required />
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">Calculate Percentage →</button>
+    </form>
+
+    <p class="footer-note">All marks are assumed to be out of 100 each.</p>
+</div>
+</body>
+</html>

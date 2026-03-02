@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Your Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0c0f1a;
+            --card: #131826;
+            --border: #1e2740;
+            --accent: #f5c542;
+            --accent2: #e87c3e;
+            --text: #eef0f8;
+            --muted: #6b7396;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before {
+            width: 550px; height: 550px;
+            background: radial-gradient(circle, rgba(245,197,66,0.13), transparent 70%);
+            top: -200px; right: -100px;
+        }
+        body::after {
+            width: 450px; height: 450px;
+            background: radial-gradient(circle, rgba(232,124,62,0.11), transparent 70%);
+            bottom: -150px; left: -100px;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 3.5rem 3rem;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+            animation: fadeUp 0.7s cubic-bezier(.22,.68,0,1.2) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Confetti dots decoration */
+        .dots {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 28px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .dots span {
+            position: absolute;
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            opacity: 0.35;
+        }
+        .dots span:nth-child(1)  { background: var(--accent);  top: 12%; left: 8%;  }
+        .dots span:nth-child(2)  { background: var(--accent2); top: 20%; right: 10%;}
+        .dots span:nth-child(3)  { background: var(--accent);  bottom: 18%; left: 12%;}
+        .dots span:nth-child(4)  { background: var(--accent2); bottom: 10%; right: 8%;}
+        .dots span:nth-child(5)  { background: var(--accent);  top: 50%; left: 5%; width:4px; height:4px;}
+        .dots span:nth-child(6)  { background: var(--accent2); top: 45%; right: 5%; width:4px; height:4px;}
+
+        .trophy {
+            font-size: 3rem;
+            margin-bottom: 0.8rem;
+            animation: bounce 1s ease 0.6s both;
+            display: inline-block;
+        }
+        @keyframes bounce {
+            0%   { transform: scale(0) rotate(-15deg); opacity:0; }
+            60%  { transform: scale(1.2) rotate(5deg); opacity:1; }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .greeting {
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            animation: fadeUp 0.5s ease 0.3s both;
+        }
+
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-style: italic;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+            animation: fadeUp 0.5s ease 0.4s both;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 1.8rem auto;
+            width: 80%;
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.8rem;
+            animation: fadeUp 0.5s ease 0.5s both;
+        }
+
+        /* Big percentage ring */
+        .ring-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.6s ease 0.55s both;
+        }
+
+        .ring-wrap svg {
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg { fill: none; stroke: #1a2035; stroke-width: 8; }
+        .ring-fill {
+            fill: none;
+            stroke: url(#grad);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 339.292;
+            stroke-dashoffset: 339.292;
+            transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1) 0.8s;
+        }
+
+        .ring-text {
+            position: absolute;
+            text-align: center;
+        }
+
+        .ring-pct {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+
+        .ring-sub {
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+            margin-top: 0.2rem;
+        }
+
+        /* Grade badge */
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1.3rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1.8rem;
+            animation: fadeUp 0.5s ease 0.7s both;
+        }
+        /* noinspection CssUnusedSymbol - these are applied dynamically via JavaScript */
+        .grade-badge.excellent { background: rgba(245,197,66,0.12); border: 1px solid rgba(245,197,66,0.3); color: var(--accent); }
+        .grade-badge.good      { background: rgba(72,199,142,0.12); border: 1px solid rgba(72,199,142,0.3); color: #48c78e; }
+        .grade-badge.average   { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa; }
+        .grade-badge.below     { background: rgba(232,124,62,0.12); border: 1px solid rgba(232,124,62,0.3); color: var(--accent2); }
+
+        .message {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 340px;
+            margin: 0 auto 2rem;
+            animation: fadeUp 0.5s ease 0.75s both;
+        }
+
+        .message strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+            animation: fadeUp 0.5s ease 0.85s both;
+        }
+        .back-btn:hover {
+            border-color: rgba(245,197,66,0.4);
+            color: var(--accent);
+            background: rgba(245,197,66,0.05);
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="dots">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+    </div>
+
+    <div class="trophy">🎓</div>
+    <p class="greeting">Result for</p>
+    <h1 class="name" th:text="${name}">Student Name</h1>
+
+    <div class="divider"></div>
+
+    <p class="result-label">Overall Percentage</p>
+
+    <!--
+      Thymeleaf: extract numeric value from result string like "86%"
+      We'll use JS to handle the ring animation dynamically.
+    -->
+    <div class="ring-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+            <defs>
+                <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#f5c542"/>
+                    <stop offset="100%" style="stop-color:#e87c3e"/>
+                </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="60" cy="60" r="54"/>
+            <circle class="ring-fill" cx="60" cy="60" r="54" id="ringFill"/>
+        </svg>
+        <div class="ring-text">
+            <div class="ring-pct" id="pctDisplay" th:text="${result}">86%</div>
+            <div class="ring-sub">secured</div>
+        </div>
+    </div>
+
+    <!-- Grade badge & message injected by JS -->
+    <div id="gradeBadge" class="grade-badge"></div>
+    <p class="message" id="messageText"></p>
+
+    <a href="/" class="back-btn">← Calculate Again</a>
+</div>
+
+<script>
+    // Read the percentage text (e.g. "86%" or "86")
+    const pctEl = document.getElementById('pctDisplay');
+    const raw = pctEl.textContent.trim();
+    const val = parseFloat(raw); // numeric value
+
+    // Animate the ring using transition (triggered after paint)
+    const circumference = 2 * Math.PI * 54; // ~339.29
+    const offset = circumference - (val / 100) * circumference;
+    const ring = document.getElementById('ringFill');
+    // Use requestAnimationFrame to ensure transition fires after initial render
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            ring.style.strokeDashoffset = offset.toString();
+        });
+    });
+
+    // Grade logic
+    const badge = document.getElementById('gradeBadge');
+    const msg   = document.getElementById('messageText');
+    const nameEl = document.querySelector('.name');
+    const firstName = nameEl.textContent.trim().split(' ')[0];
+
+    let gradeClass, gradeText, gradeEmoji, messageHTML;
+
+    if (val >= 85) {
+        gradeClass = 'excellent';
+        gradeText  = 'Outstanding — A Grade';
+        gradeEmoji = '⭐';
+        messageHTML = `<strong>${firstName}</strong>, you've achieved an exceptional score! Your dedication and hard work have truly paid off. Keep reaching for the stars!`;
+    } else if (val >= 70) {
+        gradeClass = 'good';
+        gradeText  = 'Great Work — B Grade';
+        gradeEmoji = '✨';
+        messageHTML = `<strong>${firstName}</strong>, you've done a great job! A solid performance with plenty of room to shine even brighter next time.`;
+    } else if (val >= 50) {
+        gradeClass = 'average';
+        gradeText  = 'Good Effort — C Grade';
+        gradeEmoji = '💪';
+        messageHTML = `<strong>${firstName}</strong>, you passed with a decent score. A little more effort and you'll be unstoppable. Keep going!`;
+    } else {
+        gradeClass = 'below';
+        gradeText  = 'Needs Improvement';
+        gradeEmoji = '📚';
+        messageHTML = `<strong>${firstName}</strong>, don't be discouraged — every expert was once a beginner. Use this as fuel to study harder and come back stronger!`;
+    }
+
+    badge.className = `grade-badge ${gradeClass}`;
+    badge.innerHTML = `<span>${gradeEmoji}</span> ${gradeText}`;
+    msg.innerHTML = messageHTML;
+</script>
+</body>
+</html>
